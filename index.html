@@ -103,8 +103,13 @@ html.lenis,html.lenis body{height:auto}
 
 /* ---------- ГЕРОЙ ---------- */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
-.hero__media{position:absolute;inset:0;z-index:-2;overflow:hidden;will-change:transform}
-.hero__media video,.hero__media img{width:100%;height:100%;object-fit:cover;object-position:62% 50%;display:block}
+.hero__media{position:absolute;inset:0;z-index:-2;overflow:hidden;will-change:transform;transform-origin:50% 50%}
+.hero__media video,.hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;display:block}
+.hero__poster{z-index:0}
+.hero__video{z-index:1;opacity:0;transition:opacity .5s ease}
+.hero__video.is-on{opacity:1}
+.hero__fallback{z-index:2;opacity:0;transition:opacity .5s ease}
+.hero__fallback.is-on{opacity:1}
 .hero__veil{position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:
     linear-gradient(90deg, rgba(13,11,9,.97) 0%, rgba(13,11,9,.9) 24%, rgba(13,11,9,.52) 50%, rgba(13,11,9,.06) 78%, rgba(13,11,9,.35) 100%),
@@ -295,9 +300,11 @@ html.lenis,html.lenis body{height:auto}
 
   <section class="hero" id="hero" aria-label="Wagner Cut — барбершоп в Красноярске">
     <div class="hero__media" aria-hidden="true">
-      <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="img/hero-chair.jpg" width="1280" height="720" tabindex="-1" disablepictureinpicture>
+      <img class="hero__poster" src="img/hero-chair.jpg" alt="" width="1600" height="900" fetchpriority="high">
+      <video class="hero__video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="img/hero-chair.jpg" width="1280" height="720" tabindex="-1" disablepictureinpicture disableremoteplayback x5-playsinline>
         <source src="img/chair-loop.mp4" type="video/mp4">
       </video>
+      <img class="hero__fallback" alt="" width="640" height="360" decoding="async">
     </div>
     <div class="hero__veil" aria-hidden="true"></div>
 
@@ -466,13 +473,64 @@ html.lenis,html.lenis body{height:auto}
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var video = document.querySelector('.hero__video');
-  if (video) {
-    if (reduce) {
-      try { video.pause(); video.removeAttribute('autoplay'); video.currentTime = 0; } catch (e) {}
+  var fallback = document.querySelector('.hero__fallback');
+  var fallbackOn = false;
+  var videoOn = false;
+  var bootAt = Date.now();
+  var lastTry = 0;
+
+  function isPlaying(){
+    return !!video && !video.paused && !video.ended && video.readyState >= 2 && video.currentTime > 0;
+  }
+  function setFallback(on){
+    if (on === fallbackOn || !fallback) return;
+    fallbackOn = on;
+    if (on) {
+      if (!fallback.getAttribute('src')) fallback.src = 'img/chair-loop.webp';
+      fallback.classList.add('is-on');
     } else {
-      var pr = video.play();
-      if (pr && pr.catch) pr.catch(function(){});
+      fallback.classList.remove('is-on');
     }
+  }
+  function setVideo(on){
+    if (on === videoOn || !video) return;
+    videoOn = on;
+    video.classList.toggle('is-on', on);
+    if (on) setFallback(false);
+  }
+  function tryPlay(){
+    if (!video || isPlaying()) return;
+    lastTry = Date.now();
+    try {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute('muted', '');
+    } catch (e) {}
+    var p = video.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+  function tick(){
+    if (!video) return;
+    if (isPlaying()) { setVideo(true); return; }
+    if (videoOn) setVideo(false);
+    if (!fallbackOn && Date.now() - bootAt > 650) setFallback(true);
+    if (Date.now() - lastTry > 2000) tryPlay();
+  }
+  if (video) {
+    video.addEventListener('playing', function(){ if (isPlaying()) setVideo(true); });
+    video.addEventListener('timeupdate', function(){ if (isPlaying()) setVideo(true); });
+    video.addEventListener('pause', function(){ if (!isPlaying()) setVideo(false); });
+    video.addEventListener('error', function(){ setVideo(false); setFallback(true); }, true);
+    tryPlay();
+    document.addEventListener('visibilitychange', function(){
+      if (!document.hidden) { tryPlay(); try { video.play().catch(function(){}); } catch (e) {} }
+    });
+    window.addEventListener('pageshow', tryPlay);
+    window.addEventListener('touchstart', function(){ if (!isPlaying()) tryPlay(); }, { passive: true });
+    window.addEventListener('pointerdown', function(){ if (!isPlaying()) tryPlay(); }, { passive: true });
+    window.addEventListener('click', function(){ if (!isPlaying()) tryPlay(); });
+    window.setInterval(tick, 350);
+    tick();
   }
 
   /* шапка + полоса прогресса чтения */
@@ -561,11 +619,11 @@ html.lenis,html.lenis body{height:auto}
   });
   gsap.set(heroItems, { opacity: 0, y: 26 });
   if (heroWords.length) gsap.set(heroWords, { opacity: 0, yPercent: 115 });
-  gsap.set('.hero__media video, .hero__media img', { opacity: 0, scale: 1.09 });
+  gsap.set('.hero__media', { opacity: 0, scale: 1.09 });
   gsap.set('.hero__side', { opacity: 0 });
 
   var intro = gsap.timeline({ delay: 0.12, defaults: { ease: 'power3.out' } });
-  intro.to('.hero__media video, .hero__media img', { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0)
+  intro.to('.hero__media', { opacity: 1, scale: 1, duration: 1.8, ease: 'power2.out' }, 0)
        .to(heroWords, { opacity: 1, yPercent: 0, duration: 1.1, stagger: 0.075 }, 0.18)
        .to(heroItems, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 0.5)
        .to('.hero__side', { opacity: 0.75, duration: 1.2 }, 0.9);
