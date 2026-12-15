@@ -238,6 +238,16 @@ footer{
   .lu-hint{display:none;}
 }
 </style>
+
+<style id="uq-barber-css">
+.uq-calc{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:26px;padding:18px 22px;border:1px solid var(--line);background:rgba(239,231,220,.05)}
+.uq-calc__hint{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+.uq-calc__sum{font-family:var(--head);font-size:30px;line-height:1;color:var(--brass);letter-spacing:.02em}
+.row.uq-pick{cursor:pointer;user-select:none}
+.row.uq-pick:hover{background:rgba(239,231,220,.03)}
+.row.uq-pick.is-picked{box-shadow:inset 3px 0 0 var(--brass);background:rgba(201,162,39,.08)}
+.row.uq-pick.is-picked .row__t,.row.uq-pick.is-picked .row__p{color:var(--brass)}
+</style>
 </head>
 <body>
 
@@ -581,6 +591,42 @@ document.querySelector('.form').addEventListener('submit', function(e){
   window.addEventListener('scroll', function(){ window.requestAnimationFrame(onProg); }, { passive: true });
   window.addEventListener('resize', onProg);
   onProg();
+})();
+</script>
+
+<script id="uq-barber-js">
+(function(){
+  var rows = document.querySelectorAll('.rows .row');
+  var rowsBox = document.querySelector('.rows');
+  if (!rows.length || !rowsBox) return;
+  var box = document.createElement('div');
+  box.className = 'uq-calc';
+  box.innerHTML = '<span class="uq-calc__hint">Отметьте услуги — посчитаем</span><b class="uq-calc__sum">0 ₽</b>';
+  rowsBox.parentNode.insertBefore(box, rowsBox.nextSibling);
+  var sumEl = box.querySelector('.uq-calc__sum');
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function recalc(){
+    var total = 0;
+    for (var i = 0; i < rows.length; i++){
+      if (rows[i].classList.contains('is-picked')){
+        var p = rows[i].querySelector('.row__p');
+        total += parseInt((p ? p.textContent : '').replace(/[^0-9]/g, ''), 10) || 0;
+      }
+    }
+    sumEl.textContent = fmt(total) + ' ₽';
+  }
+  for (var j = 0; j < rows.length; j++){
+    (function(r){
+      r.classList.add('uq-pick');
+      r.setAttribute('role', 'button');
+      r.setAttribute('tabindex', '0');
+      r.addEventListener('click', function(){ r.classList.toggle('is-picked'); recalc(); });
+      r.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); r.classList.toggle('is-picked'); recalc(); }
+      });
+    })(rows[j]);
+  }
+  recalc();
 })();
 </script>
 </body>
