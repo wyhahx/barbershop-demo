@@ -79,6 +79,7 @@ html.lenis,html.lenis body{height:auto}
 .top__bar{position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--brass),var(--brass-deep));transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:opacity .35s ease;pointer-events:none}
 .top.is-scrolled .top__bar{opacity:1}
 .brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;white-space:nowrap}
+.brand{align-items:center;min-height:44px;padding:6px 0}
 .brand__mark{font-family:var(--f-head);font-weight:600;font-size:16px;letter-spacing:.2em;text-transform:uppercase}
 .brand__sub{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim)}
 .nav{display:flex;align-items:center;gap:clamp(18px,2.6vw,36px)}
@@ -86,7 +87,32 @@ html.lenis,html.lenis body{height:auto}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--brass);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
 .nav a:hover,.nav a:focus-visible{color:var(--paper)}
 .nav a:hover::after,.nav a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+.nav a.is-active{color:var(--paper)}
+.nav a.is-active::after{transform:scaleX(1);transform-origin:left}
 @media (max-width:860px){.nav{display:none}.brand__sub{display:none}}
+
+/* ---------- МОБИЛЬНОЕ МЕНЮ ---------- */
+.burger{display:none;width:44px;height:44px;border:1px solid var(--line-strong);background:transparent;cursor:pointer;position:relative;flex:none;padding:0;transition:border-color .3s,background .3s}
+.burger:hover{border-color:var(--brass)}
+.burger i{position:absolute;left:12px;right:12px;height:1.5px;background:var(--paper);transition:transform .3s var(--ease),opacity .2s}
+.burger i:nth-child(1){top:16px}.burger i:nth-child(2){top:21px}.burger i:nth-child(3){top:26px}
+.burger.is-open i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.burger.is-open i:nth-child(2){opacity:0}
+.burger.is-open i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.mobnav{position:fixed;inset:0;z-index:98;background:rgba(13,11,9,.975);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;justify-content:center;gap:2px;padding:96px var(--pad) 36px;
+  opacity:0;visibility:hidden;transform:translateY(-10px);
+  transition:opacity .3s ease,transform .4s var(--ease),visibility .3s}
+.mobnav.open{opacity:1;visibility:visible;transform:none}
+.mobnav a.mobnav__link{font-family:var(--f-head);font-weight:500;font-size:clamp(30px,8vw,44px);line-height:1.05;
+  color:var(--paper);text-decoration:none;padding:14px 0;min-height:56px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:baseline}
+.mobnav a.mobnav__link small{font-family:var(--f-body);font-size:11px;letter-spacing:.2em;color:var(--brass);font-weight:600}
+.mobnav a.mobnav__link.is-active{color:var(--brass)}
+.mobnav__foot{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.mobnav__foot .btn{width:100%}
+body.menu-open{overflow:hidden}
+@media (max-width:860px){.burger{display:block}}
 
 /* ---------- КНОПКИ ---------- */
 .btn{
@@ -142,13 +168,17 @@ html.lenis,html.lenis body{height:auto}
   opacity:.75;pointer-events:none;
 }
 @media (max-width:900px){
-  .hero__media video,.hero__media img{object-position:66% 42%}
+  .hero__media video,.hero__media img{object-position:70% 45%}
   .hero__veil{background:
     linear-gradient(90deg, rgba(13,11,9,.9) 0%, rgba(13,11,9,.6) 55%, rgba(13,11,9,.3) 100%),
     linear-gradient(0deg, rgba(13,11,9,.98) 0%, rgba(13,11,9,.15) 48%, rgba(13,11,9,.55) 100%);}
   .hero__side{display:none}
-  .hero__foot{font-size:10px;letter-spacing:.14em}
+  .hero__foot{font-size:10.5px;letter-spacing:.14em;flex-wrap:wrap;row-gap:8px;padding:16px var(--pad)}
   .hero__foot .hero__rule,.hero__foot span:nth-child(4){display:none}
+}
+@media (max-width:600px){
+  .hero__foot{font-size:10px;letter-spacing:.1em;gap:6px 14px}
+  .hero__foot span{white-space:normal}
 }
 
 /* ---------- ЛЕНТА ---------- */
@@ -272,14 +302,58 @@ html.lenis,html.lenis body{height:auto}
 }
 .foot__mark{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:.2em;color:var(--paper)}
 
+/* ---------- ЖИВОЙ ФОН: ТЁПЛЫЕ ПЯТНА И ЛУЧ ---------- */
+.amb{position:fixed;inset:-10% 0;z-index:-1;pointer-events:none;overflow:hidden}
+.amb__glow{position:absolute;border-radius:50%;will-change:transform,opacity;mix-blend-mode:screen}
+.amb__glow--a{width:62vw;height:62vw;min-width:460px;min-height:460px;left:-16vw;top:-18vw;
+  background:radial-gradient(circle,rgba(201,162,39,.22),rgba(201,162,39,.05) 44%,transparent 66%);
+  animation:wcGlowA 24s ease-in-out infinite alternate}
+.amb__glow--b{width:52vw;height:52vw;min-width:380px;min-height:380px;right:-14vw;top:28%;
+  background:radial-gradient(circle,rgba(176,137,63,.18),transparent 64%);
+  animation:wcGlowB 32s ease-in-out -9s infinite alternate}
+.amb__glow--c{width:44vw;height:44vw;min-width:300px;min-height:300px;left:22vw;bottom:-18vw;
+  background:radial-gradient(circle,rgba(120,62,28,.5),transparent 66%);
+  animation:wcGlowC 28s ease-in-out -4s infinite alternate}
+.amb__beam{position:absolute;left:8vw;top:-30%;width:20vw;min-width:160px;height:160%;
+  transform:rotate(24deg);will-change:transform,opacity;
+  background:linear-gradient(180deg,transparent,rgba(201,162,39,.12) 38%,rgba(201,162,39,.04) 72%,transparent);
+  animation:wcBeam 18s ease-in-out infinite alternate}
+@keyframes wcGlowA{0%{transform:translate3d(0,0,0) scale(1);opacity:.7}100%{transform:translate3d(6vw,5vw,0) scale(1.14);opacity:1}}
+@keyframes wcGlowB{0%{transform:translate3d(0,0,0) scale(.95);opacity:.55}100%{transform:translate3d(-5vw,-6vw,0) scale(1.1);opacity:.95}}
+@keyframes wcGlowC{0%{transform:translate3d(0,0,0) scale(1.05);opacity:.6}100%{transform:translate3d(4vw,-4vw,0) scale(.94);opacity:1}}
+@keyframes wcBeam{0%{transform:translate3d(-6vw,0,0) rotate(24deg);opacity:.35}100%{transform:translate3d(10vw,0,0) rotate(24deg);opacity:.8}}
+
+/* ---------- TAP-ЗОНЫ И ЧИТАЕМОСТЬ ---------- */
+.nav{align-items:center}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:12px 0;font-size:12.5px}
+.btn{font-size:12.5px}
+.eyebrow{font-size:12px}
+.kicker{font-size:12px}
+.sign__kicker{font-size:12px}
+.hero__foot{font-size:11px}
+.srv__d{font-size:15px}
+.contact div{font-size:15.5px}
+.contact dt{font-size:11.5px}
+.contact dd a{display:inline-block;padding:10px 0}
+.sec-note{font-size:15.5px}
+.top__bar{height:2px;box-shadow:0 0 12px rgba(201,162,39,.55)}
+
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .amb__glow,.amb__beam{animation:none !important}
+  .mobnav{transition:none}
 }
 </style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
+<div class="amb" aria-hidden="true">
+  <span class="amb__glow amb__glow--a"></span>
+  <span class="amb__glow amb__glow--b"></span>
+  <span class="amb__glow amb__glow--c"></span>
+  <span class="amb__beam"></span>
+</div>
 <a class="skip" href="#main">Перейти к содержанию</a>
 
 <header class="top" id="top">
@@ -293,8 +367,20 @@ html.lenis,html.lenis body{height:auto}
     <a href="#about">Мастер</a>
     <a href="#book">Запись</a>
   </nav>
+  <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobnav"><i></i><i></i><i></i></button>
   <span class="top__bar" aria-hidden="true"></span>
 </header>
+
+<div class="mobnav" id="mobnav" aria-hidden="true">
+  <a class="mobnav__link" href="#services">Услуги <small>01</small></a>
+  <a class="mobnav__link" href="#craft">Инструмент <small>02</small></a>
+  <a class="mobnav__link" href="#about">Мастер <small>03</small></a>
+  <a class="mobnav__link" href="#book">Запись <small>04</small></a>
+  <div class="mobnav__foot">
+    <a class="btn btn--solid" href="#book">Записаться</a>
+    <a class="btn" href="#services">Услуги и цены</a>
+  </div>
+</div>
 
 <main id="main">
 
@@ -548,6 +634,54 @@ html.lenis,html.lenis body{height:auto}
   window.addEventListener('resize', onScroll);
   onScroll();
 
+  /* мобильное меню */
+  var burger = document.getElementById('burger');
+  var mobnav = document.getElementById('mobnav');
+  function setMenu(open){
+    if (!burger || !mobnav) return;
+    burger.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    mobnav.classList.toggle('open', open);
+    mobnav.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.classList.toggle('menu-open', open);
+    if (window.__wcLenis) { if (open) window.__wcLenis.stop(); else window.__wcLenis.start(); }
+  }
+  if (burger && mobnav) {
+    burger.addEventListener('click', function(){ setMenu(!mobnav.classList.contains('open')); });
+    Array.prototype.forEach.call(mobnav.querySelectorAll('a'), function(a){
+      a.addEventListener('click', function(){ setMenu(false); });
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && mobnav.classList.contains('open')) { setMenu(false); burger.focus(); }
+    });
+    window.addEventListener('resize', function(){
+      if (window.innerWidth > 860 && mobnav.classList.contains('open')) setMenu(false);
+    });
+  }
+
+  /* активный пункт меню */
+  var navA = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  if ('IntersectionObserver' in window && navA.length) {
+    var navMap = [];
+    navA.forEach(function(a){
+      var s = document.querySelector(a.getAttribute('href'));
+      if (s) navMap.push({ a: a, s: s });
+    });
+    var navIO = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        navMap.forEach(function(m){
+          var on = m.s === e.target;
+          m.a.classList.toggle('is-active', on);
+          var mob = document.querySelector('.mobnav a[href="' + m.a.getAttribute('href') + '"]');
+          if (mob) mob.classList.toggle('is-active', on);
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    navMap.forEach(function(m){ navIO.observe(m.s); });
+  }
+
   var gsap = window.gsap, ST = window.ScrollTrigger;
   if (reduce || !gsap || !ST) return;
   gsap.registerPlugin(ST);
@@ -557,6 +691,7 @@ html.lenis,html.lenis body{height:auto}
   if (window.Lenis) {
     document.documentElement.classList.add('lenis');
     lenis = new window.Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
+    window.__wcLenis = lenis;
     lenis.on('scroll', ST.update);
     gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
